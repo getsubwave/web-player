@@ -6,23 +6,35 @@
 //
 // Only ticks while `active` is true (pass the player's `playing`) so a paused
 // player doesn't run the bar off the end.
+//
+// When the track started is remembered across mounts, so switching skins (each
+// one calls this hook) doesn't throw the clock back to 0:00.
 
 import { useEffect, useRef, useState } from 'react';
 
-export function useElapsed(trackKey: string | undefined, active: boolean): number {
-  const [elapsed, setElapsed] = useState(0);
-  const startRef = useRef<number>(Date.now());
+let seen: { key: string | undefined; start: number } | null = null;
 
-  // Reset the origin whenever the track changes.
+function startOf(trackKey: string | undefined): number {
+  if (!seen || seen.key !== trackKey) seen = { key: trackKey, start: Date.now() };
+  return seen.start;
+}
+
+const secondsSince = (start: number) => Math.floor((Date.now() - start) / 1000);
+
+export function useElapsed(trackKey: string | undefined, active: boolean): number {
+  const [elapsed, setElapsed] = useState(() => secondsSince(startOf(trackKey)));
+  const startRef = useRef<number>(startOf(trackKey));
+
+  // Move the origin whenever the track changes.
   useEffect(() => {
-    startRef.current = Date.now();
-    setElapsed(0);
+    startRef.current = startOf(trackKey);
+    setElapsed(secondsSince(startRef.current));
   }, [trackKey]);
 
   useEffect(() => {
     if (!active) return;
     const id = setInterval(() => {
-      setElapsed(Math.floor((Date.now() - startRef.current) / 1000));
+      setElapsed(secondsSince(startRef.current));
     }, 1000);
     return () => clearInterval(id);
   }, [active, trackKey]);

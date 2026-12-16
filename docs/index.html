@@ -348,7 +348,7 @@ const COVER = `${API}/cover/${subsonicId}` <span class="c">// artwork proxy</spa
         </div>
 
         <h3 style="margin-top: 28px">4. Split data from presentation</h3>
-        <p class="muted">The thing that makes a player easy to restyle: keep all fetching and audio in one thin layer (a client + a few hooks), and let the UI be a pure function of that data. Then a redesign never touches the plumbing. In this repo that's <code>src/lib/</code> + <code>src/hooks/</code> (keep) vs <code>src/components/</code> (rewrite).</p>
+        <p class="muted">The thing that makes a player easy to restyle: keep all fetching and audio in one thin layer (a client + a few hooks), and let the UI be a pure function of that data. Then a redesign never touches the plumbing. In this repo that's <code>src/lib/</code> + <code>src/hooks/</code> (keep) vs <code>src/skins/</code> + <code>src/components/</code> (rewrite). Three skins ship as examples on the same hooks: <code>default</code>, <code>vinyl</code> (a turntable) and <code>dj-console</code> (two decks and a mixer). Try them with <code>?skin=vinyl</code>.</p>
       </div>
     </section>
 

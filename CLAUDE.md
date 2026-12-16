@@ -32,7 +32,7 @@ has `"files": []` and only project references, so a bare `tsc --noEmit` type-che
 
 ## Pointing at a station
 
-`VITE_STATION_URL` (see `.env.example`) is the entire config surface. It defaults
+`VITE_STATION_URL` (see `.env.example`) is the entire station config. It defaults
 to `https://www.getsubwave.com`. `src/config.ts` derives everything from that one
 origin: `${url}/api` (the controller JSON API) and `${url}/stream.mp3` (Icecast
 audio). Cross-origin works out of the box — the controller's CORS and the Icecast
@@ -49,9 +49,24 @@ mount are both `Access-Control-Allow-Origin: *`.
     If you add an endpoint, add it here — no `fetch` in components.
   - `src/lib/types.ts` mirrors the controller's public JSON (a pragmatic subset).
   - `src/hooks/**` own all live state (see below).
-- **Presentation (rewrite freely):** `src/components/**`. Components read
-  everything through the hooks + `stationClient`. A redesign that keeps consuming
-  the same hooks keeps working with zero data-layer changes.
+- **Presentation (rewrite freely):** `src/skins/**` and `src/components/**`.
+  They read everything through the hooks + `stationClient`. A redesign that
+  keeps consuming the same hooks keeps working with zero data-layer changes.
+
+### Skins
+
+`src/App.tsx` owns the shared plumbing (`<StationFeedProvider>`, the one
+`usePlayer()`, `useMediaSession()`) and renders one skin from
+`src/skins/registry.ts`, chosen by `?skin=`, then `VITE_SKIN`, then `default`.
+A skin is a lazy-loaded folder whose default export takes `SkinProps`
+(`{ player }`); it must not call `usePlayer()` itself, or switching skins would
+drop the audio. Each skin scopes its tokens to a root class (`.skin-vinyl`,
+`.skin-dj`) in its own CSS file, which also retints the shared components it
+reuses. `src/components/**` are building blocks: the default skin uses all of
+them, the others reuse `RequestBox`, `BoothFeed`, `Avatar` and `SignalDot`.
+The vinyl and DJ console skins borrow the look of rauchg/vinyl and
+mateusz-wierzbicki/ui-sdk-dj (both MIT, credited in each skin's footer), not
+their code.
 
 ### Data flow
 
@@ -67,7 +82,8 @@ mount are both `Access-Control-Allow-Origin: *`.
   (a paused live stream goes stale) with a cache-busting query param. Autoplay is
   gated behind a user gesture (`tuneIn()` from a click).
 - `useElapsed` is a client-side track clock — the server streams no playhead, so
-  it counts up and resets on every `subsonic_id` change.
+  it counts up and resets on every `subsonic_id` change. The start time is kept
+  at module level, so a skin switch doesn't reset it.
 - `useRequest` runs a listener song request end to end: `POST /request` returns a
   `requestId`, then it polls `/request/:id` every 2s until terminal
   (resolved/failed/unknown). The slow LLM matching happens server-side, which is

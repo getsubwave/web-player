@@ -21,4 +21,8 @@ export const config = {
   streamUrl: `${STATION_URL}/stream.mp3`,
   /** How often the live feed (now-playing / state / session) is polled. */
   pollIntervalMs: 5000,
+  /** Skin to open with (see src/skins/registry.ts). `?skin=` in the URL overrides it. */
+  skin: import.meta.env.VITE_SKIN ?? 'default',
+  /** Show the floating skin picker. Set VITE_SKIN_SWITCHER=false to hide it. */
+  showSkinSwitcher: import.meta.env.VITE_SKIN_SWITCHER !== 'false',
 } as const;

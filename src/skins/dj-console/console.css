@@ -1,0 +1,141 @@
+/* DJ console skin. The tokens retint the shared components it reuses
+   (BoothFeed, RequestBox, SignalDot); the rest styles the hardware. */
+
+.skin-dj {
+  --bg: #09090b;
+  --panel: #141416;
+  --panel-2: #1e1e22;
+  --fg: #ededf0;
+  --muted: #8b8b94;
+  --accent: #f97316;
+  --accent-2: #fb923c;
+  --line: #2a2a30;
+  --deck-a: #f97316;
+  --deck-b: #38bdf8;
+
+  min-height: 100%;
+  color: var(--fg);
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%, #1f1f25 0%, transparent 70%),
+    var(--bg);
+}
+
+.dj-mono {
+  font-family: ui-monospace, 'Geist Mono', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* Brushed hardware surface with an inset top highlight. */
+.dj-hw {
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #1b1b1f 0%, #121214 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 48px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* Recessed LCD. */
+.dj-screen {
+  background: linear-gradient(180deg, #06080a, #0c0f12);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* Jog wheel: a ridged outer ring around a platter. */
+.dj-jog {
+  background:
+    repeating-conic-gradient(from 0deg, #2c2c31 0deg 3deg, #1a1a1d 3deg 6deg),
+    #1a1a1d;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.08),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.7),
+    0 10px 24px rgba(0, 0, 0, 0.6);
+}
+.dj-platter {
+  animation: dj-spin 1.8s linear infinite;
+  animation-play-state: paused;
+}
+.dj-platter[data-spinning='true'] {
+  animation-play-state: running;
+}
+
+/* Rubber pad buttons. Set --c for the lit colour. */
+.dj-btn {
+  --c: var(--accent);
+  border: 1px solid #2f2f35;
+  background: linear-gradient(180deg, #26262b, #18181b);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 0 #050506;
+  color: var(--muted);
+}
+.dj-btn:active {
+  transform: translateY(1px);
+}
+.dj-btn[data-lit='true'] {
+  color: var(--c);
+  border-color: color-mix(in srgb, var(--c) 60%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 14px color-mix(in srgb, var(--c) 45%, transparent),
+    0 2px 0 #050506;
+}
+.dj-btn[data-blink='true'] {
+  animation: dj-blink 1s steps(1) infinite;
+}
+
+/* The master fader: a vertical range input with a chunky cap. */
+.dj-fader {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  appearance: none;
+  width: 28px;
+  height: 140px;
+  background: transparent;
+  cursor: pointer;
+}
+.dj-fader::-webkit-slider-runnable-track {
+  width: 4px;
+  border-radius: 2px;
+  background: #050506;
+  box-shadow: inset 0 0 0 1px #2a2a30;
+}
+.dj-fader::-moz-range-track {
+  width: 4px;
+  border-radius: 2px;
+  background: #050506;
+}
+.dj-fader::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 14px;
+  margin-left: -12px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e4e4e7 0 45%, #18181b 45% 55%, #a1a1aa 55%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.dj-fader::-moz-range-thumb {
+  width: 28px;
+  height: 14px;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e4e4e7 0 45%, #18181b 45% 55%, #a1a1aa 55%);
+}
+
+@keyframes dj-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dj-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dj-platter,
+  .dj-btn[data-blink='true'] {
+    animation: none;
+  }
+}
