@@ -3,7 +3,7 @@
 // of src/index.css.
 
 import { useStationFeed } from '@/hooks/useStationFeed';
-import { config } from '@/config';
+import { stationUrl } from '@/config';
 import { NowPlaying } from '@/components/NowPlaying';
 import { PlayerBar } from '@/components/PlayerBar';
 import { OnAir } from '@/components/OnAir';
@@ -16,9 +16,9 @@ import type { SkinProps } from '@/skins/types';
 
 function stationHost() {
   try {
-    return new URL(config.stationUrl).host;
+    return new URL(stationUrl()).host;
   } catch {
-    return config.stationUrl;
+    return stationUrl();
   }
 }
 

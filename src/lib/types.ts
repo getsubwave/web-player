@@ -178,3 +178,25 @@ export interface RequestResult {
   /** A conversational line from the DJ acknowledging the request. */
   reply?: string;
 }
+
+/** A station in the community directory (`stations.json`). Other operators
+ *  write these, so treat every field as untrusted text. */
+export interface DirectoryStation {
+  slug: string;
+  name: string;
+  /** Normalised origin, safe to build /api and /stream.mp3 from. */
+  url: string;
+  location?: string;
+  genre?: string;
+  description?: string;
+  featured?: boolean;
+}
+
+/** A quick look at a station's `/now-playing`, for the picker. */
+export interface StationProbe {
+  online: boolean;
+  title?: string;
+  artist?: string;
+  dj?: string;
+  listeners?: number | null;
+}

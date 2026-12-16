@@ -21,8 +21,8 @@ it.
 
 ## The one setting
 
-`VITE_STATION_URL` is the whole config surface. From that origin, `src/config.ts`
-derives everything:
+`VITE_STATION_URL` sets the **default** station. From the current station's
+origin, `src/config.ts` derives everything:
 
 - `${VITE_STATION_URL}/api` — the controller (now-playing, state, session,
   requests, schedule)
@@ -32,7 +32,12 @@ Every SUB/WAVE deployment serves that same route table on one hostname, so the
 site origin is all you need. Unset, it defaults to the public station
 (`https://www.getsubwave.com`).
 
-To point it somewhere else, set it in `.env` (copy from `.env.example`):
+Listeners can also switch stations at runtime with the **Station** button (the
+community directory plus a URL box), or open `?station=<url>`. The pick is saved
+in `localStorage`. To make a build stay on one station, set
+`VITE_STATION_PICKER=false`.
+
+To change the default, set it in `.env` (copy from `.env.example`):
 
 ```bash
 VITE_STATION_URL=http://localhost:7700        # a local install
@@ -52,7 +57,10 @@ So:
   env var), never just a restart.
 
 If the user swears they changed the URL "but it still shows the old station",
-it's almost always one of these two:
+first check the bottom-left **Station** button: a `?station=` in the URL or a
+pick saved in `localStorage` wins over `VITE_STATION_URL` (clear it by choosing
+the station again, or set `VITE_STATION_PICKER=false`). Otherwise it's almost
+always one of these two:
 
 1. **The bundle was never rebuilt** (or the dev server wasn't restarted) — see
    above. Confirm what origin a built bundle actually points at:
