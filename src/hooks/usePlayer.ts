@@ -8,7 +8,7 @@
 // one (the Icecast mount sends `Access-Control-Allow-Origin: *`).
 
 import { useEffect, useRef, useState } from 'react';
-import { config } from '@/config';
+import { streamUrl } from '@/config';
 
 export interface Player {
   /** Whether audio is currently playing. */
@@ -83,7 +83,7 @@ export function usePlayer(): Player {
     if (!el) return;
     // Re-point at the live edge every time we start: a paused live stream goes
     // stale, so we reload rather than resume from a buffered position.
-    el.src = `${config.streamUrl}?t=${Date.now()}`;
+    el.src = `${streamUrl()}?t=${Date.now()}`;
     setLoading(true);
     el.play()
       .then(() => {

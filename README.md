@@ -135,6 +135,25 @@ From that origin the player derives `${url}/api` (the controller) and
 `${url}/stream.mp3` (the audio). It works cross-origin out of the box — the
 controller's CORS and the Icecast mount are both wide open.
 
+### Switching stations live
+
+`VITE_STATION_URL` is only the default. The **Station** button in the
+bottom-left bar lists the
+[community directory](https://www.getsubwave.com/stations), checks each station's
+`/api/now-playing`, and shows which are on air and what they're playing. Pick
+one and the whole player follows it; if you're listening, the audio re-tunes
+too. There's also a box for any station URL that isn't listed.
+
+- `?station=https://radio.example.com` opens a specific station, so a link can
+  be shared. The last pick is remembered in `localStorage`.
+- Stations that are down or block CORS show as "dead air" and can't be picked.
+  `http://` stations are dropped when the player is served over https, because
+  the browser would block the stream.
+- Running a player for **your own** station only? Set
+  `VITE_STATION_PICKER=false`. The player then ignores `?station=` and the saved
+  pick and stays on `VITE_STATION_URL`.
+- `VITE_DIRECTORY_URL` points the picker at a different `stations.json`.
+
 ## Skins
 
 The player ships with three faces on the same data layer. Pick one with
@@ -174,7 +193,7 @@ and add a line to `src/skins/registry.ts`. Settled on one? Set `VITE_SKIN` and
 
 ```
 src/
-  config.ts          # station origin → apiUrl + streamUrl (one env var)
+  config.ts          # the current station → apiUrl() + streamUrl(); switchable at runtime
 
   lib/               # ── DATA LAYER — keep this ──
     types.ts         #   response shapes
@@ -188,6 +207,7 @@ src/
     useRequest       #   submit a request + poll its outcome
     useSchedule      #   fetch /schedule once
     useMediaSession  #   OS lock-screen metadata + artwork
+    useDirectory     #   the community station list + a live check of each, for the picker
 
   App.tsx            # shared plumbing: feed provider, the one Player, MediaSession; picks a skin
 

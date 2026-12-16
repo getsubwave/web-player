@@ -103,3 +103,15 @@ fallback gradient); `dayName(dow)`, `hourLabel(h)` (schedule axes).
 `resolveUrl(path)` → prefix a controller-relative path (persona avatars come
 through as `/persona-avatar/...`). Empty input stays `''` so `<img>` fallbacks
 keep working.
+
+## `useDirectory(enabled)` → `{ stations, probes, loading, error }`
+
+The community station list and a live check of each, used by the station
+picker (`src/components/StationPicker.tsx`, mounted by `App.tsx` outside the
+skins). Loads when `enabled` first turns true and re-checks every minute while
+it stays true. `stations` are `{ slug, name, url, location?, genre?,
+description?, featured? }`; `probes[url]` is `{ online, title?, artist?, dj?,
+listeners? }`. A skin can build its own station UI from this, for example a
+dial or a wheel. All of it is other operators' text: render it as text only.
+Switching station is `App.tsx`'s job, so a skin can't change it alone; keep the
+shared picker or pass a callback down if you build your own.

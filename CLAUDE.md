@@ -32,11 +32,27 @@ has `"files": []` and only project references, so a bare `tsc --noEmit` type-che
 
 ## Pointing at a station
 
-`VITE_STATION_URL` (see `.env.example`) is the entire station config. It defaults
-to `https://www.getsubwave.com`. `src/config.ts` derives everything from that one
-origin: `${url}/api` (the controller JSON API) and `${url}/stream.mp3` (Icecast
-audio). Cross-origin works out of the box — the controller's CORS and the Icecast
-mount are both `Access-Control-Allow-Origin: *`.
+`VITE_STATION_URL` (see `.env.example`) is the default station. It defaults to
+`https://www.getsubwave.com`. `src/config.ts` holds the **current** station and
+derives everything from that one origin: `apiUrl()` (`${url}/api`, the controller
+JSON API) and `streamUrl()` (`${url}/stream.mp3`, Icecast audio). They are
+functions, not constants, because the station can change at runtime. Cross-origin
+works out of the box — the controller's CORS and the Icecast mount are both
+`Access-Control-Allow-Origin: *`.
+
+The station picker (`src/components/StationPicker.tsx`, data from
+`useDirectory`) lists the community directory (`config.directoryUrl`, default
+`https://www.getsubwave.com/stations.json`) and probes each station's
+`/api/now-playing`, the same way `internal/gta-landing` does. The start station
+is `?station=` → the saved pick in `localStorage` → `VITE_STATION_URL`.
+`VITE_STATION_PICKER=false` hides the picker and locks the player to
+`VITE_STATION_URL`. Station URLs from the directory or a listener go through
+`normalizeStationUrl()` (http(s) only, no http on an https page). Directory text
+is other operators' input: render it as text, never as HTML or an href.
+
+Switching (`chooseStation` in `App.tsx`) calls `setStationUrl()`, remounts
+`<StationFeedProvider>` (keyed by station, so no stale snapshot), and calls
+`player.tuneIn()` again if audio was playing so it follows the listener.
 
 ## Architecture — the load-bearing idea
 
@@ -55,8 +71,8 @@ mount are both `Access-Control-Allow-Origin: *`.
 
 ### Skins
 
-`src/App.tsx` owns the shared plumbing (`<StationFeedProvider>`, the one
-`usePlayer()`, `useMediaSession()`) and renders one skin from
+`src/App.tsx` owns the shared plumbing (the current station,
+`<StationFeedProvider>`, the one `usePlayer()`, `useMediaSession()`) and renders one skin from
 `src/skins/registry.ts`, chosen by `?skin=`, then `VITE_SKIN`, then `default`.
 A skin is a lazy-loaded folder whose default export takes `SkinProps`
 (`{ player }`); it must not call `usePlayer()` itself, or switching skins would
