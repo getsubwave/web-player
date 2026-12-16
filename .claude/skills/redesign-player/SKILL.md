@@ -24,8 +24,15 @@ The codebase is split in two, on purpose:
 - **Data layer — leave it alone** (`src/config.ts`, `src/lib/**`, `src/hooks/**`).
   It fetches the station, owns the `<audio>` element, and exposes everything
   through hooks. You almost never edit these when redesigning.
-- **Presentation — this is your canvas** (`src/components/**`). Every component
-  reads its data from the hooks and renders it. Rewrite these freely.
+- **Presentation — this is your canvas** (`src/skins/**`, `src/components/**`).
+  A skin is a whole player face in `src/skins/<id>/`; the components are shared
+  building blocks. Both read their data from the hooks. Rewrite these freely.
+
+Three skins ship as worked examples: `default` (the reference layout), `vinyl`
+(turntable, paper sleeve) and `dj-console` (two decks and a mixer). Preview any
+of them with `?skin=<id>`. For a ground-up new look, add a skin rather than
+editing one: copy the closest skin's folder, register it in
+`src/skins/registry.ts`, and set `VITE_SKIN` to it.
 
 As long as your new UI consumes the same hooks, the plumbing keeps working. So
 the redesign workflow is: **read the hooks contract, then rebuild components
@@ -56,8 +63,9 @@ This is one shared stream, not a personal playlist. The UI must respect that:
 
 ## Workflow
 
-1. **Understand the current shape.** Skim `src/App.tsx` (the layout + how the
-   provider and player are wired) and one or two components (e.g.
+1. **Understand the current shape.** Skim `src/App.tsx` (how the provider,
+   the one Player and the skin are wired), one skin (e.g.
+   `src/skins/vinyl/VinylSkin.tsx`) and one component (e.g.
    `src/components/NowPlaying.tsx`) to see the house style. Read
    `references/hooks-api.md`.
 2. **Agree on the direction.** If the user hasn't described a concrete look,
@@ -66,19 +74,22 @@ This is one shared stream, not a personal playlist. The UI must respect that:
    available, this is a good moment to use it for aesthetic direction.
 3. **Keep the wiring, change the render.** In `src/App.tsx`, preserve the
    `<StationFeedProvider>` wrapper and the `usePlayer()` + `useMediaSession()`
-   calls in `PlayerView` — that's the plumbing. Rearrange and restyle what it
-   renders. For a bigger departure, you can replace the components wholesale as
-   long as the new ones read from the same hooks.
-4. **Retint globally first.** The fastest big win is the theme tokens at the top
-   of `src/index.css` (`--bg`, `--panel`, `--accent`, `--fg`, `--muted`,
-   `--line`, …). Components reference them via Tailwind arbitrary values
-   (`bg-[var(--bg)]`), so changing a few variables restyles everything at once.
+   calls in `PlayerShell` — that's the plumbing. A skin gets the Player as a
+   prop and must not call `usePlayer()` itself (a second `<audio>` element, and
+   switching skins would stop the sound). For a bigger departure, replace the
+   components wholesale as long as the new ones read from the same hooks.
+4. **Retint globally first.** The fastest big win is the theme tokens (`--bg`,
+   `--panel`, `--accent`, `--fg`, `--muted`, `--line`, …). The default skin
+   uses the ones at the top of `src/index.css`; the other skins set their own
+   on a root class in their CSS file (`.skin-vinyl`). Components reference them
+   via Tailwind arbitrary values (`bg-[var(--bg)]`), so changing a few
+   variables restyles everything at once.
    Prefer extending this token set over hardcoding colors in components — it
    keeps the next redesign easy too.
 5. **Style with Tailwind v4.** There is **no `tailwind.config.js`** (v4 is
    config-less; the import lives in `src/index.css`). Use utility classes and
-   `var(--token)` arbitrary values. Co-locate any keyframes/custom CSS in
-   `src/index.css`.
+   `var(--token)` arbitrary values. Put a skin's keyframes and custom CSS in its
+   own CSS file, imported from the skin, so it loads only with that skin.
 6. **Verify.** Run `npm run lint` (this is `eslint . && tsc -b` — a real
    type-check) and `npm run dev`, then look at the player against the live
    station. The default station plays real radio with zero config, so you can

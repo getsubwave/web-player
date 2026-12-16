@@ -1,0 +1,126 @@
+/* Vinyl skin. The tokens below retint the shared components (RequestBox,
+   SignalDot) for this skin only; everything else is skin-specific styling. */
+
+.skin-vinyl {
+  --bg: #17110c;
+  --panel: #231a13;
+  --panel-2: #2e231a;
+  --fg: #f3e7d3;
+  --muted: #a8957c;
+  --accent: #e8a254;
+  --accent-2: #c9733a;
+  --line: #3a2d22;
+  --ink: #2b2118;
+  --paper: #efe3cc;
+
+  min-height: 100%;
+  color: var(--fg);
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 0%, #2c1e13 0%, transparent 70%),
+    var(--bg);
+}
+
+.vinyl-serif {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+
+/* Walnut plinth: a warm gradient with fine grain lines and a bevelled edge. */
+.vinyl-plinth {
+  background:
+    repeating-linear-gradient(
+      93deg,
+      rgba(0, 0, 0, 0.07) 0 2px,
+      transparent 2px 7px,
+      rgba(255, 220, 170, 0.04) 7px 8px,
+      transparent 8px 13px
+    ),
+    linear-gradient(160deg, #6b4127 0%, #4a2c19 45%, #3a2213 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 180, 0.25),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.45),
+    0 30px 60px -20px rgba(0, 0, 0, 0.8),
+    0 10px 20px -10px rgba(0, 0, 0, 0.6);
+}
+
+/* The record: a smooth rim, two track gaps, a smooth lead-out and fine
+   grooves. It turns at 33⅓ rpm (1.8 s a turn) and stops where it is when the
+   player pauses. */
+.vinyl-record {
+  background:
+    radial-gradient(circle, transparent 0 96.5%, #151515 97%, #0a0a0a 100%),
+    radial-gradient(circle, transparent 0 58%, #262626 58.4%, #1a1a1a 59.4%, transparent 59.8%),
+    radial-gradient(circle, transparent 0 76%, #262626 76.4%, #1a1a1a 77.4%, transparent 77.8%),
+    radial-gradient(circle, #111 0 41%, transparent 41.5%),
+    repeating-radial-gradient(circle, #0c0c0c 0 1px, #1b1b1b 1.6px, #0c0c0c 2.4px);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  animation: vinyl-spin 1.8s linear infinite;
+  animation-play-state: paused;
+}
+.vinyl-record[data-spinning='true'] {
+  animation-play-state: running;
+}
+
+/* Light on the record. It sits above the disc and doesn't turn, which is what
+   makes the grooves look like they're moving under it. */
+.vinyl-sheen {
+  background: conic-gradient(
+    from 20deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.1) 22deg,
+    transparent 48deg,
+    transparent 180deg,
+    rgba(255, 255, 255, 0.07) 205deg,
+    transparent 232deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 0 40%, #000 41%);
+  mask: radial-gradient(circle, transparent 0 40%, #000 41%);
+}
+
+.vinyl-arm {
+  transform-box: view-box;
+  transform-origin: 430px 70px;
+  transition: transform 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Printed paper for the sleeve and liner notes. */
+.vinyl-paper {
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.5), transparent 40%),
+    radial-gradient(circle at 90% 100%, rgba(120, 80, 30, 0.12), transparent 50%),
+    var(--paper);
+  box-shadow:
+    0 20px 40px -20px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(90, 60, 30, 0.15);
+}
+
+.vinyl-button {
+  background: linear-gradient(180deg, #d9d2c4, #a39a8a);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 0 #4a3a2c,
+    0 4px 8px rgba(0, 0, 0, 0.4);
+}
+.vinyl-button:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 1px 0 #4a3a2c;
+}
+
+@keyframes vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-record {
+    animation: none;
+  }
+  .vinyl-arm {
+    transition: none;
+  }
+}

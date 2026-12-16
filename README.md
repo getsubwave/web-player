@@ -135,6 +135,28 @@ From that origin the player derives `${url}/api` (the controller) and
 `${url}/stream.mp3` (the audio). It works cross-origin out of the box — the
 controller's CORS and the Icecast mount are both wide open.
 
+## Skins
+
+The player ships with three faces on the same data layer. Pick one with
+`?skin=` in the URL, `VITE_SKIN` at build time, or the picker in the bottom-left
+corner. Switching keeps the audio playing.
+
+| Skin | `?skin=` | What it is |
+| --- | --- | --- |
+| Default | `default` | The reference layout: cover art, transport bar, booth, queue, request box, schedule |
+| Vinyl | `vinyl` | A walnut turntable. The cover art is the record label, the record spins while you listen, and the tonearm creeps inward as the track plays. The track sits on a paper sleeve and the DJ's words become liner notes. Look inspired by [vinyl](https://github.com/rauchg/vinyl) (MIT). |
+| DJ console | `dj-console` | Two decks and a mixer. Deck A is on air, deck B is what the AI DJ cued next, the master fader is your volume and the crossfader slides to B as the track ends. Space plays and pauses. Look inspired by [UI SDK DJ](https://github.com/mateusz-wierzbicki/ui-sdk-dj) (MIT). |
+
+Both inspirations play files you load yourself; these skins borrow their look,
+not their audio engines, and play the live stream like the default skin. The
+console's meters and waveforms are drawn from the track's tags (energy, BPM),
+since the stream carries no levels.
+
+Each skin is a folder in `src/skins/` whose default export takes the shared
+`player` and reads everything else from the hooks. To add one, make a folder
+and add a line to `src/skins/registry.ts`. Settled on one? Set `VITE_SKIN` and
+`VITE_SKIN_SWITCHER=false`, or delete the skins you don't use.
+
 ## What it shows
 
 | Feature | Source |
@@ -167,12 +189,20 @@ src/
     useSchedule      #   fetch /schedule once
     useMediaSession  #   OS lock-screen metadata + artwork
 
-  components/        # ── PRESENTATION — redesign this ──
+  App.tsx            # shared plumbing: feed provider, the one Player, MediaSession; picks a skin
+
+  skins/             # ── PRESENTATION — redesign this ──
+    registry.ts      #   the list of skins (lazy-loaded)
+    default/         #   the reference layout
+    vinyl/           #   turntable + paper sleeve
+    dj-console/      #   two decks + mixer
+
+  components/        # ── PRESENTATION — shared building blocks the skins reuse ──
     NowPlaying · PlayerBar · OnAir · BoothFeed · Queue · RequestBox · Schedule
     ui/              #   Avatar, SignalDot, Panel
 ```
 
-**To redesign:** rewrite the components. They read everything through the hooks
+**To redesign:** write a skin, or rewrite the components. They read everything through the hooks
 and `stationClient`, so as long as your new UI consumes the same hooks, the
 plumbing keeps working. Theme tokens (`--bg`, `--accent`, …) live at the top of
 `src/index.css` — retint the whole player by editing those before touching a
@@ -195,7 +225,7 @@ This starter stays small. The full SUB/WAVE web player additionally implements �
 each is a good next exercise, and the endpoint is listed so you know where to
 start:
 
-- **Themes & skins** — `/themes` (token maps) and `ui.skin` on `/state`.
+- **Station-chosen themes** — `/themes` (token maps) and `ui.skin` on `/state`, so the station picks the look instead of the URL.
 - **Opus codec upgrade** — probe `canPlayType('audio/ogg; codecs=opus')` and
   switch to `/stream.opus` when the station enables it (`stream.opusEnabled`).
 - **PWA install** — manifest, icons, offline shell.

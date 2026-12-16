@@ -40,8 +40,8 @@ const { nowPlaying, state, session, ready, online } = useStationFeed();
 ## `usePlayer()` → `Player`
 
 Owns the single `<audio>` element. Call `usePlayer()` once high in the tree
-(currently in `App.tsx`'s `PlayerView`) and pass it down, or call where you build
-the transport controls.
+(it lives in `App.tsx`'s `PlayerShell`, which hands it to the skin as the
+`player` prop). Don't call it again inside a skin.
 
 ```ts
 const { playing, tunedIn, loading, volume, muted,
